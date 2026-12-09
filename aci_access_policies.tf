@@ -519,7 +519,7 @@ module "aci_access_leaf_interface_policy_group" {
   source = "./modules/terraform-aci-access-leaf-interface-policy-group"
 
   for_each                           = { for pg in try(local.access_policies.leaf_interface_policy_groups, []) : pg.name => pg if local.modules.aci_access_leaf_interface_policy_group && var.manage_access_policies }
-  bulk_interface_policy_groups       = try(local.apic.bulk_interface_policy_groups, local.defaults.apic.bulk_interface_policy_groups)
+  bulk_mode                          = try(local.apic.bulk_interface_policy_groups, local.apic.bulk_mode, local.defaults.apic.bulk_mode)
   name                               = "${each.value.name}${local.defaults.apic.access_policies.leaf_interface_policy_groups.name_suffix}"
   description                        = try(each.value.description, "")
   type                               = each.value.type
@@ -569,13 +569,13 @@ module "aci_access_leaf_interface_policy_group" {
 module "aci_access_spine_interface_policy_group" {
   source = "./modules/terraform-aci-access-spine-interface-policy-group"
 
-  for_each                     = { for pg in try(local.access_policies.spine_interface_policy_groups, []) : pg.name => pg if local.modules.aci_access_spine_interface_policy_group && var.manage_access_policies }
-  bulk_interface_policy_groups = try(local.apic.bulk_interface_policy_groups, local.defaults.apic.bulk_interface_policy_groups)
-  name                         = "${each.value.name}${local.defaults.apic.access_policies.spine_interface_policy_groups.name_suffix}"
-  link_level_policy            = try("${each.value.link_level_policy}${local.defaults.apic.access_policies.interface_policies.link_level_policies.name_suffix}", "")
-  cdp_policy                   = try("${each.value.cdp_policy}${local.defaults.apic.access_policies.interface_policies.cdp_policies.name_suffix}", "")
-  macsec_interface_policy      = try("${each.value.macsec_interface_policy}${local.defaults.apic.access_policies.interface_policies.macsec_interfaces_policies.name_suffix}", "")
-  aaep                         = try("${each.value.aaep}${local.defaults.apic.access_policies.aaeps.name_suffix}", "")
+  for_each                = { for pg in try(local.access_policies.spine_interface_policy_groups, []) : pg.name => pg if local.modules.aci_access_spine_interface_policy_group && var.manage_access_policies }
+  bulk_mode               = try(local.apic.bulk_interface_policy_groups, local.apic.bulk_mode, local.defaults.apic.bulk_mode)
+  name                    = "${each.value.name}${local.defaults.apic.access_policies.spine_interface_policy_groups.name_suffix}"
+  link_level_policy       = try("${each.value.link_level_policy}${local.defaults.apic.access_policies.interface_policies.link_level_policies.name_suffix}", "")
+  cdp_policy              = try("${each.value.cdp_policy}${local.defaults.apic.access_policies.interface_policies.cdp_policies.name_suffix}", "")
+  macsec_interface_policy = try("${each.value.macsec_interface_policy}${local.defaults.apic.access_policies.interface_policies.macsec_interfaces_policies.name_suffix}", "")
+  aaep                    = try("${each.value.aaep}${local.defaults.apic.access_policies.aaeps.name_suffix}", "")
 
   depends_on = [
     module.aci_link_level_policy,

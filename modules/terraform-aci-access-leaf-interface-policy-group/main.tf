@@ -9,7 +9,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.link_level_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.link_level_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rshIfPol"
       class_name = "infraRsHIfPol"
@@ -23,7 +23,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.cdp_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.cdp_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rscdpIfPol"
       class_name = "infraRsCdpIfPol"
@@ -37,7 +37,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.lldp_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.lldp_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rslldpIfPol"
       class_name = "infraRsLldpIfPol"
@@ -51,7 +51,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.egress_data_plane_policing_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.egress_data_plane_policing_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsQosEgressDppIfPol"
       class_name = "infraRsQosEgressDppIfPol"
@@ -65,7 +65,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.ingress_data_plane_policing_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.ingress_data_plane_policing_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsQosIngressDppIfPol"
       class_name = "infraRsQosIngressDppIfPol"
@@ -79,7 +79,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.macsec_interface_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.macsec_interface_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsmacsecIfPol"
       class_name = "infraRsMacsecIfPol"
@@ -93,7 +93,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.spanning_tree_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.spanning_tree_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsstpIfPol"
       class_name = "infraRsStpIfPol"
@@ -107,7 +107,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.mcp_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.mcp_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsmcpIfPol"
       class_name = "infraRsMcpIfPol"
@@ -121,7 +121,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.l2_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.l2_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsl2IfPol"
       class_name = "infraRsL2IfPol"
@@ -135,7 +135,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.storm_control_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.storm_control_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsstormctrlIfPol"
       class_name = "infraRsStormctrlIfPol"
@@ -149,7 +149,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.port_security_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.port_security_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsl2PortSecurityPol"
       class_name = "infraRsL2PortSecurityPol"
@@ -163,7 +163,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.priority_flow_control_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.priority_flow_control_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsqosPfcIfPol"
       class_name = "infraRsQosPfcIfPol"
@@ -177,7 +177,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.monitoring_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.monitoring_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsmonIfInfraPol"
       class_name = "infraRsMonIfInfraPol"
@@ -191,7 +191,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = (var.type == "vpc" || var.type == "pc") && var.port_channel_policy != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = (var.type == "vpc" || var.type == "pc") && var.port_channel_policy != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rslacpPol"
       class_name = "infraRsLacpPol"
@@ -205,7 +205,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = var.type != "breakout" && var.aaep != "" && var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.type != "breakout" && var.aaep != "" && var.bulk_mode ? [true] : []
     content {
       rn         = "rsattEntP"
       class_name = "infraRsAttEntP"
@@ -216,7 +216,7 @@ resource "aci_rest_managed" "infraAccGrp" {
   }
 
   dynamic "child" {
-    for_each = { for monitor in var.netflow_monitor_policies : monitor.name => monitor if var.type != "breakout" && var.bulk_interface_policy_groups }
+    for_each = { for monitor in var.netflow_monitor_policies : monitor.name => monitor if var.type != "breakout" && var.bulk_mode }
     content {
       rn         = "rsnetflowMonitorPol-[${child.value.name}]-${child.value.ip_filter_type}"
       class_name = "infraRsNetflowMonitorPol"
@@ -229,7 +229,7 @@ resource "aci_rest_managed" "infraAccGrp" {
 }
 
 resource "aci_rest_managed" "infraRsHIfPol" {
-  count      = var.type != "breakout" && var.link_level_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.link_level_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rshIfPol"
   class_name = "infraRsHIfPol"
   content = {
@@ -241,7 +241,7 @@ resource "aci_rest_managed" "infraRsHIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsCdpIfPol" {
-  count      = var.type != "breakout" && var.cdp_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.cdp_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rscdpIfPol"
   class_name = "infraRsCdpIfPol"
   content = {
@@ -253,7 +253,7 @@ resource "aci_rest_managed" "infraRsCdpIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsLldpIfPol" {
-  count      = var.type != "breakout" && var.lldp_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.lldp_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rslldpIfPol"
   class_name = "infraRsLldpIfPol"
   content = {
@@ -265,7 +265,7 @@ resource "aci_rest_managed" "infraRsLldpIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsQosEgressDppIfPol" {
-  count      = var.type != "breakout" && var.egress_data_plane_policing_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.egress_data_plane_policing_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsQosEgressDppIfPol"
   class_name = "infraRsQosEgressDppIfPol"
   content = {
@@ -277,7 +277,7 @@ resource "aci_rest_managed" "infraRsQosEgressDppIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsQosIngressDppIfPol" {
-  count      = var.type != "breakout" && var.ingress_data_plane_policing_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.ingress_data_plane_policing_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsQosIngressDppIfPol"
   class_name = "infraRsQosIngressDppIfPol"
   content = {
@@ -289,7 +289,7 @@ resource "aci_rest_managed" "infraRsQosIngressDppIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsMacsecIfPol" {
-  count      = var.type != "breakout" && var.macsec_interface_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.macsec_interface_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsmacsecIfPol"
   class_name = "infraRsMacsecIfPol"
   content = {
@@ -301,7 +301,7 @@ resource "aci_rest_managed" "infraRsMacsecIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsStpIfPol" {
-  count      = var.type != "breakout" && var.spanning_tree_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.spanning_tree_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsstpIfPol"
   class_name = "infraRsStpIfPol"
   content = {
@@ -313,7 +313,7 @@ resource "aci_rest_managed" "infraRsStpIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsMcpIfPol" {
-  count      = var.type != "breakout" && var.mcp_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.mcp_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsmcpIfPol"
   class_name = "infraRsMcpIfPol"
   content = {
@@ -325,7 +325,7 @@ resource "aci_rest_managed" "infraRsMcpIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsL2IfPol" {
-  count      = var.type != "breakout" && var.l2_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.l2_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsl2IfPol"
   class_name = "infraRsL2IfPol"
   content = {
@@ -337,7 +337,7 @@ resource "aci_rest_managed" "infraRsL2IfPol" {
 }
 
 resource "aci_rest_managed" "infraRsStormctrlIfPol" {
-  count      = var.type != "breakout" && var.storm_control_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.storm_control_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsstormctrlIfPol"
   class_name = "infraRsStormctrlIfPol"
   content = {
@@ -349,7 +349,7 @@ resource "aci_rest_managed" "infraRsStormctrlIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsL2PortSecurityPol" {
-  count      = var.type != "breakout" && var.port_security_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.port_security_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsl2PortSecurityPol"
   class_name = "infraRsL2PortSecurityPol"
   content = {
@@ -361,7 +361,7 @@ resource "aci_rest_managed" "infraRsL2PortSecurityPol" {
 }
 
 resource "aci_rest_managed" "infraRsQosPfcIfPol" {
-  count      = var.type != "breakout" && var.priority_flow_control_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.priority_flow_control_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsqosPfcIfPol"
   class_name = "infraRsQosPfcIfPol"
   content = {
@@ -373,7 +373,7 @@ resource "aci_rest_managed" "infraRsQosPfcIfPol" {
 }
 
 resource "aci_rest_managed" "infraRsMonIfInfraPol" {
-  count      = var.type != "breakout" && var.monitoring_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.type != "breakout" && var.monitoring_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsmonIfInfraPol"
   class_name = "infraRsMonIfInfraPol"
   content = {
@@ -385,7 +385,7 @@ resource "aci_rest_managed" "infraRsMonIfInfraPol" {
 }
 
 resource "aci_rest_managed" "infraRsLacpPol" {
-  count      = (var.type == "vpc" || var.type == "pc") && var.port_channel_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = (var.type == "vpc" || var.type == "pc") && var.port_channel_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rslacpPol"
   class_name = "infraRsLacpPol"
   content = {
@@ -405,7 +405,7 @@ resource "aci_rest_managed" "infraAccBndlSubgrp" {
   }
 
   dynamic "child" {
-    for_each = var.bulk_interface_policy_groups ? [true] : []
+    for_each = var.bulk_mode ? [true] : []
     content {
       rn         = "rslacpInterfacePol"
       class_name = "infraRsLacpInterfacePol"
@@ -417,7 +417,7 @@ resource "aci_rest_managed" "infraAccBndlSubgrp" {
 }
 
 resource "aci_rest_managed" "infraRsLacpInterfacePol" {
-  count      = (var.type == "vpc" || var.type == "pc") && var.port_channel_member_policy != "" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = (var.type == "vpc" || var.type == "pc") && var.port_channel_member_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccBndlSubgrp[0].dn}/rslacpInterfacePol"
   class_name = "infraRsLacpInterfacePol"
   content = {
@@ -426,7 +426,7 @@ resource "aci_rest_managed" "infraRsLacpInterfacePol" {
 }
 
 resource "aci_rest_managed" "infraRsAttEntP" {
-  count      = var.aaep != "" && var.type != "breakout" && !var.bulk_interface_policy_groups ? 1 : 0
+  count      = var.aaep != "" && var.type != "breakout" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsattEntP"
   class_name = "infraRsAttEntP"
   content = {
@@ -435,7 +435,7 @@ resource "aci_rest_managed" "infraRsAttEntP" {
 }
 
 resource "aci_rest_managed" "infraRsNetflowMonitorPol" {
-  for_each   = { for monitor in var.netflow_monitor_policies : monitor.name => monitor if var.type != "breakout" && !var.bulk_interface_policy_groups }
+  for_each   = { for monitor in var.netflow_monitor_policies : monitor.name => monitor if var.type != "breakout" && !var.bulk_mode }
   dn         = "${aci_rest_managed.infraAccGrp.dn}/rsnetflowMonitorPol-[${each.value.name}]-${each.value.ip_filter_type}"
   class_name = "infraRsNetflowMonitorPol"
   content = {

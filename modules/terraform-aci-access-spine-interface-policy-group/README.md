@@ -39,7 +39,7 @@ module "aci_access_spine_interface_policy_group" {
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_name"></a> [name](#input\_name) | Spine interface policy group name. | `string` | n/a | yes |
-| <a name="input_bulk_interface_policy_groups"></a> [bulk\_interface\_policy\_groups](#input\_bulk\_interface\_policy\_groups) | Use bulk resource to configure interface policy groups. | `bool` | `false` | no |
+| <a name="input_bulk_mode"></a> [bulk\_mode](#input\_bulk\_mode) | Use bulk mode to configure interface policy groups. | `bool` | `false` | no |
 | <a name="input_link_level_policy"></a> [link\_level\_policy](#input\_link\_level\_policy) | Link level policy name. | `string` | `""` | no |
 | <a name="input_cdp_policy"></a> [cdp\_policy](#input\_cdp\_policy) | CDP policy name. | `string` | `""` | no |
 | <a name="input_macsec_interface_policy"></a> [macsec\_interface\_policy](#input\_macsec\_interface\_policy) | MACsec policy name. | `string` | `""` | no |

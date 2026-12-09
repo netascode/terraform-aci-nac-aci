@@ -346,11 +346,11 @@ module "aci_fabric_leaf_switch_policy_group" {
 module "aci_fabric_leaf_interface_policy_group" {
   source = "./modules/terraform-aci-fabric-leaf-interface-policy-group"
 
-  for_each                     = { for pg in try(local.fabric_policies.leaf_interface_policy_groups, []) : pg.name => pg if local.modules.aci_fabric_leaf_interface_policy_group && var.manage_fabric_policies }
-  bulk_interface_policy_groups = try(local.apic.bulk_interface_policy_groups, local.defaults.apic.bulk_interface_policy_groups)
-  name                         = "${each.value.name}${local.defaults.apic.fabric_policies.leaf_interface_policy_groups.name_suffix}"
-  description                  = try(each.value.description, "")
-  link_level_policy            = try("${each.value.link_level_policy}${local.defaults.apic.fabric_policies.interface_policies.link_level_policies.name_suffix}", "")
+  for_each          = { for pg in try(local.fabric_policies.leaf_interface_policy_groups, []) : pg.name => pg if local.modules.aci_fabric_leaf_interface_policy_group && var.manage_fabric_policies }
+  bulk_mode         = try(local.apic.bulk_interface_policy_groups, local.apic.bulk_mode, local.defaults.apic.bulk_mode)
+  name              = "${each.value.name}${local.defaults.apic.fabric_policies.leaf_interface_policy_groups.name_suffix}"
+  description       = try(each.value.description, "")
+  link_level_policy = try("${each.value.link_level_policy}${local.defaults.apic.fabric_policies.interface_policies.link_level_policies.name_suffix}", "")
 
   depends_on = [
     module.aci_link_level_policy,
@@ -360,12 +360,12 @@ module "aci_fabric_leaf_interface_policy_group" {
 module "aci_fabric_spine_interface_policy_group" {
   source = "./modules/terraform-aci-fabric-spine-interface-policy-group"
 
-  for_each                     = { for pg in try(local.fabric_policies.spine_interface_policy_groups, []) : pg.name => pg if local.modules.aci_fabric_spine_interface_policy_group && var.manage_fabric_policies }
-  bulk_interface_policy_groups = try(local.apic.bulk_interface_policy_groups, local.defaults.apic.bulk_interface_policy_groups)
-  name                         = "${each.value.name}${local.defaults.apic.fabric_policies.spine_interface_policy_groups.name_suffix}"
-  description                  = try(each.value.description, "")
-  link_level_policy            = try("${each.value.link_level_policy}${local.defaults.apic.fabric_policies.interface_policies.link_level_policies.name_suffix}", "")
-  macsec_policy                = try("${each.value.macsec_policy}${local.defaults.apic.fabric_policies.macsec_interfaces_policies.name_suffix}", "")
+  for_each          = { for pg in try(local.fabric_policies.spine_interface_policy_groups, []) : pg.name => pg if local.modules.aci_fabric_spine_interface_policy_group && var.manage_fabric_policies }
+  bulk_mode         = try(local.apic.bulk_interface_policy_groups, local.apic.bulk_mode, local.defaults.apic.bulk_mode)
+  name              = "${each.value.name}${local.defaults.apic.fabric_policies.spine_interface_policy_groups.name_suffix}"
+  description       = try(each.value.description, "")
+  link_level_policy = try("${each.value.link_level_policy}${local.defaults.apic.fabric_policies.interface_policies.link_level_policies.name_suffix}", "")
+  macsec_policy     = try("${each.value.macsec_policy}${local.defaults.apic.fabric_policies.macsec_interfaces_policies.name_suffix}", "")
 
   depends_on = [
     module.aci_fabric_link_level_policy,
