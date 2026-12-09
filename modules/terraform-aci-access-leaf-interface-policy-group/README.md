@@ -37,19 +37,20 @@ module "aci_access_leaf_interface_policy_group" {
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.8.0 |
-| <a name="requirement_aci"></a> [aci](#requirement\_aci) | >= 2.19.0 |
+| <a name="requirement_aci"></a> [aci](#requirement\_aci) | >= 2.22.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aci"></a> [aci](#provider\_aci) | >= 2.19.0 |
+| <a name="provider_aci"></a> [aci](#provider\_aci) | >= 2.22.0 |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_name"></a> [name](#input\_name) | Leaf interface policy group name. | `string` | n/a | yes |
+| <a name="input_bulk_interface_policy_groups"></a> [bulk\_interface\_policy\_groups](#input\_bulk\_interface\_policy\_groups) | Use bulk resource to configure interface policy groups. | `bool` | `false` | no |
 | <a name="input_description"></a> [description](#input\_description) | Description. | `string` | `""` | no |
 | <a name="input_type"></a> [type](#input\_type) | Type. Choices: `access`, `vpc`, `pc`, `breakout`. | `string` | `"access"` | no |
 | <a name="input_map"></a> [map](#input\_map) | Breakout map. Only relevant if `type` is `breakout`. Choices: `none`, `10g-4x`, `25g-4x`, `100g-2x`, `50g-8x`, `100g-4x`. | `string` | `"none"` | no |
