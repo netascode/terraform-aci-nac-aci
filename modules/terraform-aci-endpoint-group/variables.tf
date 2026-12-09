@@ -828,8 +828,15 @@ variable "monitoring_policy" {
     error_message = "Allowed characters: `a`-`z`, `A`-`Z`, `0`-`9`, `_`, `.`, `:`, `-`. Maximum characters: 64."
   }
 }
-variable "bulk_mode" {
+
+variable "bulk_static_ports" {
   description = "Use bulk mode to configure static ports."
+  type        = bool
+  default     = false
+}
+
+variable "bulk_mode" {
+  description = "Use bulk mode to configure endpoint groups."
   type        = bool
   default     = false
 }

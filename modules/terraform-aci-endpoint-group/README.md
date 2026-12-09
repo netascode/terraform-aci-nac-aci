@@ -172,7 +172,8 @@ module "aci_endpoint_group" {
 | <a name="input_l4l7_address_pools"></a> [l4l7\_address\_pools](#input\_l4l7\_address\_pools) | List of EPG L4/L7 Address Pools. | <pre>list(object({<br/>    name            = string<br/>    gateway_address = string<br/>    from            = optional(string, "")<br/>    to              = optional(string, "")<br/>  }))</pre> | `[]` | no |
 | <a name="input_data_plane_policing_policy"></a> [data\_plane\_policing\_policy](#input\_data\_plane\_policing\_policy) | Data Plane Policing Policy to apply to EPG. | `string` | `""` | no |
 | <a name="input_monitoring_policy"></a> [monitoring\_policy](#input\_monitoring\_policy) | Monitoring Policy. | `string` | `""` | no |
-| <a name="input_bulk_mode"></a> [bulk\_mode](#input\_bulk\_mode) | Use bulk mode to configure static ports. | `bool` | `false` | no |
+| <a name="input_bulk_static_ports"></a> [bulk\_static\_ports](#input\_bulk\_static\_ports) | Use bulk mode to configure static ports. | `bool` | `false` | no |
+| <a name="input_bulk_mode"></a> [bulk\_mode](#input\_bulk\_mode) | Use bulk mode to configure endpoint groups. | `bool` | `false` | no |
 
 ## Outputs
 
