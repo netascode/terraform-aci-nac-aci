@@ -48,7 +48,6 @@ resource "aci_rest_managed" "fvAEPg" {
       rn         = "rsbd"
       class_name = "fvRsBd"
       content = {
-        annotation = var.annotation
         tnFvBDName = var.bridge_domain
       }
     }
