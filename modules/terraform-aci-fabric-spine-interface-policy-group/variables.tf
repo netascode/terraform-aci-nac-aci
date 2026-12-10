@@ -8,6 +8,12 @@ variable "name" {
   }
 }
 
+variable "bulk_mode" {
+  description = "Use bulk mode to configure interface policy groups."
+  type        = bool
+  default     = false
+}
+
 variable "description" {
   description = "Description."
   type        = string
