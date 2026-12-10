@@ -54,6 +54,142 @@ resource "aci_rest_managed" "fvAEPg" {
   }
 
   dynamic "child" {
+    for_each = var.data_plane_policing_policy != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsdppPol"
+      class_name = "fvRsDppPol"
+      content = {
+        tnQosDppPolName = var.data_plane_policing_policy
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.custom_qos_policy != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rscustQosPol"
+      class_name = "fvRsCustQosPol"
+      content = {
+        tnQosCustomPolName = var.custom_qos_policy
+      }
+      content_on_destroy = {
+        tnQosCustomPolName = ""
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.monitoring_policy != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsAEPgMonPol"
+      class_name = "fvRsAEPgMonPol"
+      content = {
+        tnMonEPGPolName = var.monitoring_policy
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.tags) : []
+    content {
+      rn         = "tag-${child.value}"
+      class_name = "tagInst"
+      content = {
+        name = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = { for tag in var.tag_annotations : tag.key => tag if var.bulk_mode }
+    content {
+      rn         = "annotationKey-[${child.value.key}]"
+      class_name = "tagAnnotation"
+      content = {
+        key   = child.value.key
+        value = child.value.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.trust_control_policy != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rstrustCtrl"
+      class_name = "fvRsTrustCtrl"
+      content = {
+        tnFhsTrustCtrlPolName = var.trust_control_policy
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.contract_consumers) : []
+    content {
+      rn         = "rscons-${child.value}"
+      class_name = "fvRsCons"
+      content = {
+        tnVzBrCPName = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.contract_providers) : []
+    content {
+      rn         = "rsprov-${child.value}"
+      class_name = "fvRsProv"
+      content = {
+        tnVzBrCPName = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.contract_imported_consumers) : []
+    content {
+      rn         = "rsconsIf-${child.value}"
+      class_name = "fvRsConsIf"
+      content = {
+        tnVzCPIfName = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.contract_intra_epgs) : []
+    content {
+      rn         = "rsintraEpg-${child.value}"
+      class_name = "fvRsIntraEpg"
+      content = {
+        tnVzBrCPName = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = { for master in var.contract_masters : master.endpoint_group => master if var.bulk_mode }
+    content {
+      rn         = "rssecInherited-[uni/tn-${var.tenant}/ap-${try(child.value.application_profile, var.application_profile)}/epg-${child.value.endpoint_group}]"
+      class_name = "fvRsSecInherited"
+      content = {
+        tDn = "uni/tn-${var.tenant}/ap-${try(child.value.application_profile, var.application_profile)}/epg-${child.value.endpoint_group}"
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(var.physical_domains) : []
+    content {
+      rn         = "rsdomAtt-[uni/phys-${child.value}]"
+      class_name = "fvRsDomAtt"
+      content = {
+        tDn = "uni/phys-${child.value}"
+      }
+    }
+  }
+
+  dynamic "child" {
     for_each = { for sp in var.static_ports : (sp.module != 1 ? "${sp.node_id}-${sp.module}-${sp.port}-vl-${sp.vlan}" : "${sp.node_id}-${sp.port}-vl-${sp.vlan}") => sp if sp.channel == null && sp.fex_id == null && sp.sub_port == null && var.bulk_static_ports }
     content {
       rn         = "rspathAtt-[${format("topology/pod-%s/paths-%s/pathep-[eth%s/%s]", child.value.pod_id, child.value.node_id, child.value.module, child.value.port)}]"
@@ -145,7 +281,7 @@ resource "aci_rest_managed" "fvRsBd" {
 }
 
 resource "aci_rest_managed" "fvRsDppPol" {
-  count      = var.data_plane_policing_policy != "" ? 1 : 0
+  count      = var.data_plane_policing_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsdppPol"
   class_name = "fvRsDppPol"
   content = {
@@ -154,16 +290,19 @@ resource "aci_rest_managed" "fvRsDppPol" {
 }
 
 resource "aci_rest_managed" "fvRsCustQosPol" {
-  count      = var.custom_qos_policy != "" ? 1 : 0
+  count      = var.custom_qos_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.fvAEPg.dn}/rscustQosPol"
   class_name = "fvRsCustQosPol"
   content = {
     tnQosCustomPolName = var.custom_qos_policy
   }
+  content_on_destroy = {
+    tnQosCustomPolName = ""
+  }
 }
 
 resource "aci_rest_managed" "fvRsAEPgMonPol" {
-  count      = var.monitoring_policy != "" ? 1 : 0
+  count      = var.monitoring_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsAEPgMonPol"
   class_name = "fvRsAEPgMonPol"
   content = {
@@ -182,10 +321,64 @@ resource "aci_rest_managed" "fvSubnet" {
     scope        = join(",", concat(each.value.public == true ? ["public"] : ["private"], each.value.shared == true ? ["shared"] : []))
     ipDPLearning = each.value.ip_dataplane_learning != null ? (each.value.ip_dataplane_learning == true ? "enabled" : "disabled") : null
   }
+
+  dynamic "child" {
+    for_each = each.value.nd_ra_prefix_policy != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsNdPfxPol"
+      class_name = "fvRsNdPfxPol"
+      content = {
+        tnNdPfxPolName = each.value.nd_ra_prefix_policy
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = { for pool in each.value.ip_pools : pool.name => pool if var.bulk_mode }
+    content {
+      rn         = "cepNetCfgPol-${child.value.name}"
+      class_name = "fvCepNetCfgPol"
+      content = {
+        name            = child.value.name
+        startIp         = child.value.start_ip
+        endIp           = child.value.end_ip
+        dnsSearchSuffix = child.value.dns_search_suffix
+        dnsServers      = child.value.dns_server
+        dnsSuffix       = child.value.dns_suffix
+        winsServers     = child.value.wins_server
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = each.value.anycast_mac != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "epAnycast-${each.value.anycast_mac}"
+      class_name = "fvEpAnycast"
+      content = {
+        mac = each.value.anycast_mac
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = each.value.nlb_mode != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "epnlb"
+      class_name = "fvEpNlb"
+      content = {
+        group = each.value.nlb_group
+        mac   = each.value.nlb_mac
+        mode  = each.value.nlb_mode == "mode-mcast-static" ? "mode-mcast--static" : each.value.nlb_mode
+      }
+    }
+  }
+
+
 }
 
 resource "aci_rest_managed" "fvRsNdPfxPol" {
-  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.nd_ra_prefix_policy != "" }
+  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.nd_ra_prefix_policy != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvSubnet[each.key].dn}/rsNdPfxPol"
   class_name = "fvRsNdPfxPol"
   content = {
@@ -194,7 +387,7 @@ resource "aci_rest_managed" "fvRsNdPfxPol" {
 }
 
 resource "aci_rest_managed" "fvCepNetCfgPol" {
-  for_each   = { for pool in local.ip_pools_list : pool.id => pool }
+  for_each   = { for pool in local.ip_pools_list : pool.id => pool if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvSubnet[each.value.subnet_ip].dn}/cepNetCfgPol-${each.value.name}"
   class_name = "fvCepNetCfgPol"
   content = {
@@ -212,10 +405,21 @@ resource "aci_rest_managed" "fvEpReachability" {
   for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.next_hop_ip != "" }
   dn         = "${aci_rest_managed.fvSubnet[each.value.ip].dn}/epReach"
   class_name = "fvEpReachability"
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? [true] : []
+    content {
+      rn         = "nh-[${each.value.next_hop_ip}]"
+      class_name = "ipNexthopEpP"
+      content = {
+        nhAddr = each.value.next_hop_ip
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "ipNexthopEpP" {
-  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.next_hop_ip != "" }
+  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.next_hop_ip != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvEpReachability[each.value.ip].dn}/nh-[${each.value.next_hop_ip}]"
   class_name = "ipNexthopEpP"
   content = {
@@ -224,7 +428,7 @@ resource "aci_rest_managed" "ipNexthopEpP" {
 }
 
 resource "aci_rest_managed" "fvEpAnycast" {
-  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.anycast_mac != "" }
+  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.anycast_mac != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvSubnet[each.value.ip].dn}/epAnycast-${each.value.anycast_mac}"
   class_name = "fvEpAnycast"
   content = {
@@ -233,7 +437,7 @@ resource "aci_rest_managed" "fvEpAnycast" {
 }
 
 resource "aci_rest_managed" "fvEpNlb" {
-  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.nlb_mode != "" }
+  for_each   = { for subnet in var.subnets : subnet.ip => subnet if subnet.nlb_mode != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvSubnet[each.value.ip].dn}/epnlb"
   class_name = "fvEpNlb"
   content = {
@@ -244,7 +448,7 @@ resource "aci_rest_managed" "fvEpNlb" {
 }
 
 resource "aci_rest_managed" "tagInst" {
-  for_each   = toset(var.tags)
+  for_each   = !var.bulk_mode ? toset(var.tags) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/tag-${each.value}"
   class_name = "tagInst"
   content = {
@@ -253,7 +457,7 @@ resource "aci_rest_managed" "tagInst" {
 }
 
 resource "aci_rest_managed" "tagAnnotation" {
-  for_each   = { for tag in var.tag_annotations : tag.key => tag }
+  for_each   = { for tag in var.tag_annotations : tag.key => tag if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPg.dn}/annotationKey-[${each.value.key}]"
   class_name = "tagAnnotation"
   content = {
@@ -263,7 +467,7 @@ resource "aci_rest_managed" "tagAnnotation" {
 }
 
 resource "aci_rest_managed" "fvRsTrustCtrl" {
-  count      = var.trust_control_policy != "" ? 1 : 0
+  count      = var.trust_control_policy != "" && !var.bulk_mode ? 1 : 0
   dn         = "${aci_rest_managed.fvAEPg.dn}/rstrustCtrl"
   class_name = "fvRsTrustCtrl"
   content = {
@@ -272,7 +476,7 @@ resource "aci_rest_managed" "fvRsTrustCtrl" {
 }
 
 resource "aci_rest_managed" "fvRsCons" {
-  for_each   = toset(var.contract_consumers)
+  for_each   = !var.bulk_mode ? toset(var.contract_consumers) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/rscons-${each.value}"
   class_name = "fvRsCons"
   content = {
@@ -281,7 +485,7 @@ resource "aci_rest_managed" "fvRsCons" {
 }
 
 resource "aci_rest_managed" "fvRsProv" {
-  for_each   = toset(var.contract_providers)
+  for_each   = !var.bulk_mode ? toset(var.contract_providers) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsprov-${each.value}"
   class_name = "fvRsProv"
   content = {
@@ -290,7 +494,7 @@ resource "aci_rest_managed" "fvRsProv" {
 }
 
 resource "aci_rest_managed" "fvRsConsIf" {
-  for_each   = toset(var.contract_imported_consumers)
+  for_each   = !var.bulk_mode ? toset(var.contract_imported_consumers) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsconsIf-${each.value}"
   class_name = "fvRsConsIf"
   content = {
@@ -299,7 +503,7 @@ resource "aci_rest_managed" "fvRsConsIf" {
 }
 
 resource "aci_rest_managed" "fvRsIntraEpg" {
-  for_each   = toset(var.contract_intra_epgs)
+  for_each   = !var.bulk_mode ? toset(var.contract_intra_epgs) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsintraEpg-${each.value}"
   class_name = "fvRsIntraEpg"
   content = {
@@ -308,7 +512,7 @@ resource "aci_rest_managed" "fvRsIntraEpg" {
 }
 
 resource "aci_rest_managed" "fvRsSecInherited" {
-  for_each   = { for master in var.contract_masters : master.endpoint_group => master }
+  for_each   = { for master in var.contract_masters : master.endpoint_group => master if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPg.dn}/rssecInherited-[uni/tn-${var.tenant}/ap-${try(each.value.application_profile, var.application_profile)}/epg-${each.value.endpoint_group}]"
   class_name = "fvRsSecInherited"
   content = {
@@ -317,7 +521,7 @@ resource "aci_rest_managed" "fvRsSecInherited" {
 }
 
 resource "aci_rest_managed" "fvRsDomAtt" {
-  for_each   = toset(var.physical_domains)
+  for_each   = !var.bulk_mode ? toset(var.physical_domains) : []
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsdomAtt-[uni/phys-${each.value}]"
   class_name = "fvRsDomAtt"
   content = {
