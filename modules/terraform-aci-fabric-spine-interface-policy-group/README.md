@@ -25,19 +25,20 @@ module "aci_fabric_spine_interface_policy_group" {
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.3.0 |
-| <a name="requirement_aci"></a> [aci](#requirement\_aci) | >= 2.15.0 |
+| <a name="requirement_aci"></a> [aci](#requirement\_aci) | >= 2.22.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aci"></a> [aci](#provider\_aci) | >= 2.15.0 |
+| <a name="provider_aci"></a> [aci](#provider\_aci) | >= 2.22.0 |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_name"></a> [name](#input\_name) | Spine interface policy group name. | `string` | n/a | yes |
+| <a name="input_bulk_mode"></a> [bulk\_mode](#input\_bulk\_mode) | Use bulk mode to configure interface policy groups. | `bool` | `false` | no |
 | <a name="input_description"></a> [description](#input\_description) | Description. | `string` | `""` | no |
 | <a name="input_link_level_policy"></a> [link\_level\_policy](#input\_link\_level\_policy) | Link level policy name. | `string` | `""` | no |
 | <a name="input_macsec_policy"></a> [macsec\_policy](#input\_macsec\_policy) | MACsec fabric interface policy name. | `string` | `""` | no |
