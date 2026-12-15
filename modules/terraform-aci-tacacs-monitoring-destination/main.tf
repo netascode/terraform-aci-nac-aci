@@ -16,7 +16,7 @@ resource "aci_rest_managed" "tacacsTacacsDest" {
     host         = each.value.hostname_ip
     port         = each.value.port
     authProtocol = each.value.protocol
-    key          = each.value.key
+    key          = sensitive(each.value.key)
   }
 
   lifecycle {
