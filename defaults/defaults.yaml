@@ -407,6 +407,15 @@ defaults:
             severity: warnings
             admin_state: true
             mgmt_epg: inb
+        callhomes:
+          name_suffix: ""
+          admin_state: true
+          destinations:
+            admin_state: true
+            level: alert
+            format: xml
+            maximum_size: 1000000
+            rfc_compliant: false
         tacacs:
           name_suffix: ""
           destinations:

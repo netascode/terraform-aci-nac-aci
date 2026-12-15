@@ -34,6 +34,7 @@ modules:
   aci_border_gateway_set_policy: true
   aci_bridge_domain: true
   aci_ca_certificate: true
+  aci_callhome_policy: true
   aci_cdp_policy: true
   aci_config_export: true
   aci_config_passphrase: true
