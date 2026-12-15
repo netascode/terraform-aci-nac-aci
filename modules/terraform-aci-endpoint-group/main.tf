@@ -190,6 +190,20 @@ resource "aci_rest_managed" "fvAEPg" {
   }
 
   dynamic "child" {
+    for_each = { for sp in var.static_leafs : "${sp.node_id}-vl-${sp.vlan}" => sp if var.bulk_mode }
+    content {
+      rn         = "rsnodeAtt-[${format("topology/pod-%s/node-%s", child.value.pod_id, child.value.node_id)}]"
+      class_name = "fvRsNodeAtt"
+      content = {
+        tDn         = format("topology/pod-%s/node-%s", child.value.pod_id, child.value.node_id)
+        encap       = "vlan-${child.value.vlan}"
+        mode        = child.value.mode
+        instrImedcy = child.value.deployment_immediacy
+      }
+    }
+  }
+
+  dynamic "child" {
     for_each = { for sp in var.static_ports : (sp.module != 1 ? "${sp.node_id}-${sp.module}-${sp.port}-vl-${sp.vlan}" : "${sp.node_id}-${sp.port}-vl-${sp.vlan}") => sp if sp.channel == null && sp.fex_id == null && sp.sub_port == null && var.bulk_static_ports }
     content {
       rn         = "rspathAtt-[${format("topology/pod-%s/paths-%s/pathep-[eth%s/%s]", child.value.pod_id, child.value.node_id, child.value.module, child.value.port)}]"
@@ -530,7 +544,7 @@ resource "aci_rest_managed" "fvRsDomAtt" {
 }
 
 resource "aci_rest_managed" "fvRsNodeAtt" {
-  for_each   = { for sp in var.static_leafs : "${sp.node_id}-vl-${sp.vlan}" => sp }
+  for_each   = { for sp in var.static_leafs : "${sp.node_id}-vl-${sp.vlan}" => sp if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsnodeAtt-[${format("topology/pod-%s/node-%s", each.value.pod_id, each.value.node_id)}]"
   class_name = "fvRsNodeAtt"
   content = {
