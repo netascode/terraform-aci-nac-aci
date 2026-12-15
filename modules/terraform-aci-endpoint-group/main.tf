@@ -282,6 +282,33 @@ resource "aci_rest_managed" "fvAEPg" {
       }
     }
   }
+
+  dynamic "child" {
+    for_each = { for sa in var.static_aaeps : sa.name => sa if var.bulk_mode }
+    content {
+      rn         = "rsaepAtt-${child.value.name}"
+      class_name = "fvRsAepAtt"
+      content = {
+        tnInfraAttEntityPName = child.value.name
+        encap                 = "vlan-${child.value.encap}"
+        primaryEncap          = child.value.primary_encap != null ? "vlan-${child.value.primary_encap}" : "unknown"
+        mode                  = child.value.mode
+        instrImedcy           = child.value.deployment_immediacy
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = { for vip in var.l4l7_virtual_ips : vip.ip => vip if var.bulk_mode }
+    content {
+      rn         = "vip-[${child.key}]"
+      class_name = "fvVip"
+      content = {
+        addr  = child.value.ip
+        descr = child.value.description
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvRsBd" {
@@ -387,8 +414,6 @@ resource "aci_rest_managed" "fvSubnet" {
       }
     }
   }
-
-
 }
 
 resource "aci_rest_managed" "fvRsNdPfxPol" {
@@ -733,10 +758,43 @@ resource "aci_rest_managed" "fvStCEp" {
     nameAlias = each.value.alias
     type      = each.value.type
   }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? toset(each.value.additional_ips) : []
+    content {
+      rn         = "ip-[${child.value}]"
+      class_name = "fvStIp"
+      content = {
+        addr = child.value
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = each.value.port != null && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsstCEpToPathEp-[${format("topology/pod-%s/paths-%s/pathep-[eth%s/%s]", each.value.pod_id, each.value.node_id, each.value.module, each.value.port)}]"
+      class_name = "fvRsStCEpToPathEp"
+      content = {
+        tDn = format("topology/pod-%s/paths-%s/pathep-[eth%s/%s]", each.value.pod_id, each.value.node_id, each.value.module, each.value.port)
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = each.value.channel != null && var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsstCEpToPathEp-[${format(each.value.node2_id != null ? "topology/pod-%s/protpaths-%s-%s/pathep-[%s]" : "topology/pod-%s/paths-%s/pathep-[%[4]s]", each.value.pod_id, each.value.node_id, each.value.node2_id, each.value.channel)}]"
+      class_name = "fvRsStCEpToPathEp"
+      content = {
+        tDn = format(each.value.node2_id != null ? "topology/pod-%s/protpaths-%s-%s/pathep-[%s]" : "topology/pod-%s/paths-%s/pathep-[%[4]s]", each.value.pod_id, each.value.node_id, each.value.node2_id, each.value.channel)
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvStIp" {
-  for_each   = { for ip in local.additional_ip_list : ip.id => ip }
+  for_each   = { for ip in local.additional_ip_list : ip.id => ip if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvStCEp[(each.value.name != "" ? each.value.name : each.value.mac)].dn}/ip-[${each.value.ip}]"
   class_name = "fvStIp"
   content = {
@@ -745,7 +803,7 @@ resource "aci_rest_managed" "fvStIp" {
 }
 
 resource "aci_rest_managed" "fvRsStCEpToPathEp_port" {
-  for_each   = { for sp_ep in var.static_endpoints : (sp_ep.name != "" ? sp_ep.name : sp_ep.mac) => sp_ep if sp_ep.port != null }
+  for_each   = { for sp_ep in var.static_endpoints : (sp_ep.name != "" ? sp_ep.name : sp_ep.mac) => sp_ep if sp_ep.port != null && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvStCEp[(each.value.name != "" ? each.value.name : each.value.mac)].dn}/rsstCEpToPathEp-[${format("topology/pod-%s/paths-%s/pathep-[eth%s/%s]", each.value.pod_id, each.value.node_id, each.value.module, each.value.port)}]"
   class_name = "fvRsStCEpToPathEp"
   content = {
@@ -754,7 +812,7 @@ resource "aci_rest_managed" "fvRsStCEpToPathEp_port" {
 }
 
 resource "aci_rest_managed" "fvRsStCEpToPathEp_channel" {
-  for_each   = { for sp_ep in var.static_endpoints : (sp_ep.name != "" ? sp_ep.name : sp_ep.mac) => sp_ep if sp_ep.channel != null }
+  for_each   = { for sp_ep in var.static_endpoints : (sp_ep.name != "" ? sp_ep.name : sp_ep.mac) => sp_ep if sp_ep.channel != null && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvStCEp[(each.value.name != "" ? each.value.name : each.value.mac)].dn}/rsstCEpToPathEp-[${format(each.value.node2_id != null ? "topology/pod-%s/protpaths-%s-%s/pathep-[%s]" : "topology/pod-%s/paths-%s/pathep-[%[4]s]", each.value.pod_id, each.value.node_id, each.value.node2_id, each.value.channel)}]"
   class_name = "fvRsStCEpToPathEp"
   content = {
@@ -789,10 +847,35 @@ resource "aci_rest_managed" "fvRsDomAtt_vmm" {
     switchingMode = "native"
     customEpgName = each.value.custom_epg_name
   }
+
+  dynamic "child" {
+    for_each = (each.value.active_uplinks_order != "" || each.value.standby_uplinks != "") && var.bulk_mode ? [true] : []
+    content {
+      rn         = "uplinkorder"
+      class_name = "fvUplinkOrderCont"
+      content = {
+        active  = each.value.active_uplinks_order
+        standby = each.value.standby_uplinks
+      }
+    }
+  }
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? [true] : []
+    content {
+      rn         = "sec"
+      class_name = "vmmSecP"
+      content = {
+        allowPromiscuous = each.value.allow_promiscuous == true ? "accept" : "reject"
+        forgedTransmits  = each.value.forged_transmits == true ? "accept" : "reject"
+        macChanges       = each.value.mac_changes == true ? "accept" : "reject"
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvRsAepAtt" {
-  for_each   = { for sa in var.static_aaeps : sa.name => sa }
+  for_each   = { for sa in var.static_aaeps : sa.name => sa if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPg.dn}/rsaepAtt-${each.value.name}"
   class_name = "fvRsAepAtt"
   content = {
@@ -828,10 +911,21 @@ resource "aci_rest_managed" "fvAEPgAddrMgmtPoolAtt" {
   for_each   = { for vmm_ntnx in var.nutanix_vmm_domains : vmm_ntnx.name => vmm_ntnx if vmm_ntnx.dhcp_address_pool != "" }
   dn         = "${aci_rest_managed.fvRsDomAtt_vmm_ntnx[each.value.name].dn}/epgipampoolatt"
   class_name = "fvAEPgAddrMgmtPoolAtt"
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsAddrMgmtPool"
+      class_name = "fvRsAddrMgmtPool"
+      content = {
+        tDn = "uni/tn-${var.tenant}/ipampool-${each.value.dhcp_address_pool}"
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvRsAddrMgmtPool" {
-  for_each   = { for vmm_ntnx in var.nutanix_vmm_domains : vmm_ntnx.name => vmm_ntnx if vmm_ntnx.dhcp_address_pool != "" }
+  for_each   = { for vmm_ntnx in var.nutanix_vmm_domains : vmm_ntnx.name => vmm_ntnx if vmm_ntnx.dhcp_address_pool != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPgAddrMgmtPoolAtt[each.value.name].dn}/rsAddrMgmtPool"
   class_name = "fvRsAddrMgmtPool"
   content = {
@@ -840,7 +934,7 @@ resource "aci_rest_managed" "fvRsAddrMgmtPool" {
 }
 
 resource "aci_rest_managed" "fvUplinkOrderCont" {
-  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if vmm_vwm.active_uplinks_order != "" || vmm_vwm.standby_uplinks != "" }
+  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if(vmm_vwm.active_uplinks_order != "" || vmm_vwm.standby_uplinks != "") && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvRsDomAtt_vmm[each.key].dn}/uplinkorder"
   class_name = "fvUplinkOrderCont"
 
@@ -851,7 +945,7 @@ resource "aci_rest_managed" "fvUplinkOrderCont" {
 }
 
 resource "aci_rest_managed" "vmmSecP" {
-  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm }
+  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvRsDomAtt_vmm[each.key].dn}/sec"
   class_name = "vmmSecP"
   content = {
@@ -865,10 +959,21 @@ resource "aci_rest_managed" "fvAEPgLagPolAtt" {
   for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if vmm_vwm.elag != "" }
   dn         = "${aci_rest_managed.fvRsDomAtt_vmm[each.key].dn}/epglagpolatt"
   class_name = "fvAEPgLagPolAtt"
+
+  dynamic "child" {
+    for_each = var.bulk_mode ? [true] : []
+    content {
+      rn         = "rsvmmVSwitchEnhancedLagPol"
+      class_name = "fvRsVmmVSwitchEnhancedLagPol"
+      content = {
+        tDn = "uni/vmmp-VMware/dom-${each.value.name}/vswitchpolcont/enlacplagp-${each.value.elag}"
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvRsVmmVSwitchEnhancedLagPol" {
-  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if vmm_vwm.elag != "" }
+  for_each   = { for vmm_vwm in var.vmware_vmm_domains : vmm_vwm.name => vmm_vwm if vmm_vwm.elag != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPgLagPolAtt[each.key].dn}/rsvmmVSwitchEnhancedLagPol"
   class_name = "fvRsVmmVSwitchEnhancedLagPol"
   content = {
@@ -877,7 +982,7 @@ resource "aci_rest_managed" "fvRsVmmVSwitchEnhancedLagPol" {
 }
 
 resource "aci_rest_managed" "fvVip" {
-  for_each   = { for vip in var.l4l7_virtual_ips : vip.ip => vip }
+  for_each   = { for vip in var.l4l7_virtual_ips : vip.ip => vip if !var.bulk_mode }
   dn         = "${aci_rest_managed.fvAEPg.dn}/vip-[${each.key}]"
   class_name = "fvVip"
   content = {
@@ -894,10 +999,22 @@ resource "aci_rest_managed" "vnsAddrInst" {
     name = each.value.name
     addr = each.value.gateway_address
   }
+
+  dynamic "child" {
+    for_each = each.value.from != "" && each.value.to != "" && var.bulk_mode ? [true] : []
+    content {
+      rn         = "fromaddr-[${each.value.from}]-toaddr-[${each.value.to}]"
+      class_name = "fvnsUcastAddrBlk"
+      content = {
+        from = each.value.from
+        to   = each.value.to
+      }
+    }
+  }
 }
 
 resource "aci_rest_managed" "fvnsUcastAddrBlk" {
-  for_each   = { for pool in var.l4l7_address_pools : pool.name => pool if pool.from != "" && pool.to != "" }
+  for_each   = { for pool in var.l4l7_address_pools : pool.name => pool if pool.from != "" && pool.to != "" && !var.bulk_mode }
   dn         = "${aci_rest_managed.vnsAddrInst[each.key].dn}/fromaddr-[${each.value.from}]-toaddr-[${each.value.to}]"
   class_name = "fvnsUcastAddrBlk"
   content = {
