@@ -979,13 +979,22 @@ module "aci_snmp_trap_policy" {
   }]
 }
 
+locals {
+  # classic and Smart Call Home share one module, "/" cannot be part of a name so the keys never clash
+  callhome_policies = merge(
+    { for c in try(local.fabric_policies.monitoring.callhomes, []) : c.name => merge(c, { type = "classic", defaults = local.defaults.apic.fabric_policies.monitoring.callhomes }) },
+    { for c in try(local.fabric_policies.monitoring.smart_callhomes, []) : "smart/${c.name}" => merge(c, { type = "smart", defaults = local.defaults.apic.fabric_policies.monitoring.smart_callhomes }) },
+  )
+}
+
 module "aci_callhome_policy" {
   source = "./modules/terraform-aci-callhome-policy"
 
-  for_each               = { for callhome in try(local.fabric_policies.monitoring.callhomes, []) : callhome.name => callhome if local.modules.aci_callhome_policy && var.manage_fabric_policies }
-  name                   = "${each.value.name}${local.defaults.apic.fabric_policies.monitoring.callhomes.name_suffix}"
+  for_each               = { for key, callhome in local.callhome_policies : key => callhome if local.modules.aci_callhome_policy && var.manage_fabric_policies }
+  type                   = each.value.type
+  name                   = "${each.value.name}${each.value.defaults.name_suffix}"
   description            = try(each.value.description, "")
-  admin_state            = try(each.value.admin_state, local.defaults.apic.fabric_policies.monitoring.callhomes.admin_state)
+  admin_state            = try(each.value.admin_state, each.value.defaults.admin_state)
   port                   = try(each.value.port, null)
   secure_smtp            = try(each.value.secure_smtp, false)
   smtp_server            = each.value.smtp_server
@@ -1004,12 +1013,12 @@ module "aci_callhome_policy" {
   site_id                = try(each.value.site_id, "")
   destinations = [for dest in try(each.value.destinations, []) : {
     name          = dest.name
-    admin_state   = try(dest.admin_state, local.defaults.apic.fabric_policies.monitoring.callhomes.destinations.admin_state)
-    level         = try(dest.level, local.defaults.apic.fabric_policies.monitoring.callhomes.destinations.level)
+    admin_state   = try(dest.admin_state, each.value.defaults.destinations.admin_state)
+    level         = each.value.type == "smart" ? null : try(dest.level, each.value.defaults.destinations.level)
     email         = dest.email
-    format        = try(dest.format, local.defaults.apic.fabric_policies.monitoring.callhomes.destinations.format)
-    maximum_size  = try(dest.maximum_size, local.defaults.apic.fabric_policies.monitoring.callhomes.destinations.maximum_size)
-    rfc_compliant = try(dest.rfc_compliant, local.defaults.apic.fabric_policies.monitoring.callhomes.destinations.rfc_compliant)
+    format        = try(dest.format, each.value.defaults.destinations.format)
+    maximum_size  = each.value.type == "smart" ? null : try(dest.maximum_size, each.value.defaults.destinations.maximum_size)
+    rfc_compliant = try(dest.rfc_compliant, each.value.defaults.destinations.rfc_compliant)
   }]
 }
 

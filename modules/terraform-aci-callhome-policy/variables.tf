@@ -1,3 +1,13 @@
+variable "type" {
+  description = "Call Home type. Choices: `classic`, `smart`. `level` and `maximum_size` of destinations are only used for `classic`."
+  type        = string
+
+  validation {
+    condition     = contains(["classic", "smart"], var.type)
+    error_message = "Allowed values: `classic` or `smart`."
+  }
+}
+
 variable "name" {
   description = "Call Home policy name."
   type        = string
@@ -132,7 +142,7 @@ variable "site_id" {
 }
 
 variable "destinations" {
-  description = "List of destinations. Choices `format`: `aml`, `short-txt`, `xml`. `level` is the APIC `urgency` value, e.g. `alert`."
+  description = "List of destinations. Choices `format`: `aml`, `short-txt`, `xml`. Choices `level` (APIC `urgency`): `emergency`, `alert`, `critical`, `error`, `warning`, `notice`, `info`, `debug`. `level` and `maximum_size` are ignored for `smart`."
   type = list(object({
     name          = string
     admin_state   = optional(bool, true)
@@ -152,5 +162,15 @@ variable "destinations" {
   validation {
     condition     = alltrue([for d in var.destinations : contains(["aml", "short-txt", "xml"], d.format)])
     error_message = "`format`: allowed values: `aml`, `short-txt` or `xml`."
+  }
+
+  validation {
+    condition     = alltrue([for d in var.destinations : d.level == null || contains(["emergency", "alert", "critical", "error", "warning", "notice", "info", "debug"], d.level)])
+    error_message = "`level`: allowed values: `emergency`, `alert`, `critical`, `error`, `warning`, `notice`, `info` or `debug`."
+  }
+
+  validation {
+    condition     = alltrue([for d in var.destinations : d.maximum_size == null || (d.maximum_size >= 0 && d.maximum_size <= 5000000)])
+    error_message = "`maximum_size`: minimum value: 0. Maximum value: 5000000."
   }
 }

@@ -2,6 +2,7 @@ module "aci_callhome_policy" {
   source  = "netascode/nac-aci/aci//modules/terraform-aci-callhome-policy"
   version = ">= 0.8.0"
 
+  type                   = "classic"
   name                   = "CALLHOME1"
   description            = "My Description"
   admin_state            = true

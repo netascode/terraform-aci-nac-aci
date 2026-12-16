@@ -416,6 +416,13 @@ defaults:
             format: xml
             maximum_size: 1000000
             rfc_compliant: false
+        smart_callhomes:
+          name_suffix: ""
+          admin_state: true
+          destinations:
+            admin_state: true
+            format: xml
+            rfc_compliant: false
         tacacs:
           name_suffix: ""
           destinations:

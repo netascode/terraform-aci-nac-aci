@@ -1,6 +1,16 @@
+locals {
+  # Classic Call Home and Smart Call Home share everything but these names
+  smart       = var.type == "smart"
+  group_class = local.smart ? "callhomeSmartGroup" : "callhomeGroup"
+  group_rn    = local.smart ? "smartgroup" : "chgroup"
+  dest_class  = local.smart ? "callhomeSmartDest" : "callhomeDest"
+  dest_rn     = local.smart ? "smartdest" : "dest"
+}
+
+# resource names are kept for both variants, `var.type` changes the class
 resource "aci_rest_managed" "callhomeGroup" {
-  dn         = "uni/fabric/chgroup-${var.name}"
-  class_name = "callhomeGroup"
+  dn         = "uni/fabric/${local.group_rn}-${var.name}"
+  class_name = local.group_class
   content = {
     name  = var.name
     descr = var.description
@@ -53,15 +63,18 @@ resource "aci_rest_managed" "fileRsARemoteHostToEpg" {
 
 resource "aci_rest_managed" "callhomeDest" {
   for_each   = { for dest in var.destinations : dest.name => dest }
-  dn         = "${aci_rest_managed.callhomeGroup.dn}/dest-${each.value.name}"
-  class_name = "callhomeDest"
-  content = {
+  dn         = "${aci_rest_managed.callhomeGroup.dn}/${local.dest_rn}-${each.value.name}"
+  class_name = local.dest_class
+  content = merge({
     name         = each.value.name
     adminState   = each.value.admin_state == true ? "enabled" : "disabled"
-    urgency      = each.value.level
     email        = each.value.email
     format       = each.value.format
-    maxSize      = each.value.maximum_size
     rfcCompliant = each.value.rfc_compliant == true ? "yes" : "no"
-  }
+    },
+    # `level` and `maximum_size` only exist on classic Call Home destinations
+    local.smart ? {} : {
+      urgency = each.value.level
+      maxSize = each.value.maximum_size
+  })
 }
