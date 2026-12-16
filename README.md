@@ -177,6 +177,7 @@ Additional example repositories:
 | <a name="module_aci_bgp_timer_policy"></a> [aci\_bgp\_timer\_policy](#module\_aci\_bgp\_timer\_policy) | ./modules/terraform-aci-bgp-timer-policy | n/a |
 | <a name="module_aci_bridge_domain"></a> [aci\_bridge\_domain](#module\_aci\_bridge\_domain) | ./modules/terraform-aci-bridge-domain | n/a |
 | <a name="module_aci_ca_certificate"></a> [aci\_ca\_certificate](#module\_aci\_ca\_certificate) | ./modules/terraform-aci-ca-certificate | n/a |
+| <a name="module_aci_callhome_policy"></a> [aci\_callhome\_policy](#module\_aci\_callhome\_policy) | ./modules/terraform-aci-callhome-policy | n/a |
 | <a name="module_aci_cdp_policy"></a> [aci\_cdp\_policy](#module\_aci\_cdp\_policy) | ./modules/terraform-aci-cdp-policy | n/a |
 | <a name="module_aci_config_export"></a> [aci\_config\_export](#module\_aci\_config\_export) | ./modules/terraform-aci-config-export | n/a |
 | <a name="module_aci_config_passphrase"></a> [aci\_config\_passphrase](#module\_aci\_config\_passphrase) | ./modules/terraform-aci-config-passphrase | n/a |
