@@ -36,7 +36,7 @@ variable "admin_state" {
 }
 
 variable "port" {
-  description = "SMTP port. Minimum value: 1. Maximum value: 65535. Null means 25, or 587 when `secure_smtp` is enabled."
+  description = "The SMTP server port number. Minimum value: 1. Maximum value: 65535. Null means 25 (the APIC default), or 587 when `secure_smtp` is enabled."
   type        = number
   default     = null
 
@@ -88,55 +88,55 @@ variable "mgmt_epg_name" {
 }
 
 variable "from_email" {
-  description = "From email address."
+  description = "The email address of the sender."
   type        = string
   default     = ""
 }
 
 variable "reply_to_email" {
-  description = "Reply-to email address."
+  description = "The Reply-To email address for emails sent using the destination group policy."
   type        = string
   default     = ""
 }
 
 variable "customer_contact_email" {
-  description = "Customer contact email address."
+  description = "The email address of the contact for the system or reply-to addresses used in the outgoing emails."
   type        = string
   default     = ""
 }
 
 variable "phone_contact" {
-  description = "Phone contact."
+  description = "The contact phone number."
   type        = string
   default     = ""
 }
 
 variable "contact_information" {
-  description = "Contact information."
+  description = "The customer contact ID."
   type        = string
   default     = ""
 }
 
 variable "street_address" {
-  description = "Street address."
+  description = "The contact address of the customer."
   type        = string
   default     = ""
 }
 
 variable "contract_id" {
-  description = "Contract ID."
+  description = "The contract information provided by the customer."
   type        = string
   default     = ""
 }
 
 variable "customer_id" {
-  description = "Customer ID."
+  description = "The customer for the Call Home profile."
   type        = string
   default     = ""
 }
 
 variable "site_id" {
-  description = "Site ID."
+  description = "The site ID provided by the customer. This is the ID of the network where the site is deployed."
   type        = string
   default     = ""
 }
@@ -147,7 +147,7 @@ variable "destinations" {
     name          = string
     admin_state   = optional(bool, true)
     level         = optional(string, "alert")
-    email         = string
+    email         = optional(string, "")
     format        = optional(string, "xml")
     maximum_size  = optional(number, 1000000)
     rfc_compliant = optional(bool, false)

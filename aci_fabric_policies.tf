@@ -1015,7 +1015,7 @@ module "aci_callhome_policy" {
     name          = dest.name
     admin_state   = try(dest.admin_state, each.value.defaults.destinations.admin_state)
     level         = each.value.type == "smart" ? null : try(dest.level, each.value.defaults.destinations.level)
-    email         = dest.email
+    email         = try(dest.email, "")
     format        = try(dest.format, each.value.defaults.destinations.format)
     maximum_size  = each.value.type == "smart" ? null : try(dest.maximum_size, each.value.defaults.destinations.maximum_size)
     rfc_compliant = try(dest.rfc_compliant, each.value.defaults.destinations.rfc_compliant)
