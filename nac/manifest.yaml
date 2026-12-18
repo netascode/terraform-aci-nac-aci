@@ -1,6 +1,6 @@
 schema: 1
 tools:
-  nac-validate: 2.2.0
+  nac-validate: 2.3.1
   nac-test: 2.1.1
 config:
   env:
