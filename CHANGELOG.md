@@ -14,8 +14,7 @@
 
 ### Bug Fixes
 
-- Fix device selection policy device `name` attribute
-- Fix schema definitions of fault severity policies and uSeg EPG L4L7 address pools, IP pools and contract masters, that were sharing definitions with other objects
+- Fix default Node Name value for Device Selection Policy in Copy Device use-case
 - Fix BGP configuration under L3out node profile for ACI 6.1(6i) and 6.2(3g).
 - Fix management access policy validations for ACI 6.1(6i) and 6.2(3g)
 - Mark TACACS monitoring destination key as sensitive
