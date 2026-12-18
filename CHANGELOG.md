@@ -1,3 +1,25 @@
+## 2.2.0
+
+### New Features
+
+- Add support for Management IP Address Pools
+- Add support for Managed Node Connectivity Groups
+- Add support for APIC over L3, allowing pod ID `0` in pod blocks `from` and `to` attributes
+- Add support for Service EPG Selectors under ESG
+- Add support for External EPG Selectors under ESG
+- Add opt-in support for HTTPS SSL Cipher configuration under Management Access Policy
+- Add support for Static Port Binding Port Ranges under EPG
+- Add support for Syslog Messages Policy and Facility Filters under the common Monitoring Policy
+- Add support for unmanaged L3outs using the `managed` attribute
+
+### Bug Fixes
+
+- Fix device selection policy device `name` attribute
+- Fix schema definitions of fault severity policies and uSeg EPG L4L7 address pools, IP pools and contract masters, that were sharing definitions with other objects
+- Fix BGP configuration under L3out node profile for ACI 6.1(6i) and 6.2(3g).
+- Fix management access policy validations for ACI 6.1(6i) and 6.2(3g)
+- Mark TACACS monitoring destination key as sensitive
+
 ## 2.1.0
 
 ### New Features
