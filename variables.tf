@@ -1,5 +1,5 @@
 variable "yaml_directories" {
-  description = "List of paths to YAML directories."
+  description = "List of paths to YAML directories. Relative or absolute paths are both accepted. Each directory must hold at least one `*.yml`/`*.yaml` file."
   type        = list(string)
   default     = []
 }
