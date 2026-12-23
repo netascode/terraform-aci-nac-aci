@@ -979,6 +979,49 @@ module "aci_snmp_trap_policy" {
   }]
 }
 
+locals {
+  # classic and Smart Call Home share one module, "/" cannot be part of a name so the keys never clash
+  callhome_policies = merge(
+    { for c in try(local.fabric_policies.monitoring.callhomes, []) : c.name => merge(c, { type = "classic", defaults = local.defaults.apic.fabric_policies.monitoring.callhomes }) },
+    { for c in try(local.fabric_policies.monitoring.smart_callhomes, []) : "smart/${c.name}" => merge(c, { type = "smart", defaults = local.defaults.apic.fabric_policies.monitoring.smart_callhomes }) },
+  )
+}
+
+module "aci_callhome_policy" {
+  source = "./modules/terraform-aci-callhome-policy"
+
+  for_each               = { for key, callhome in local.callhome_policies : key => callhome if local.modules.aci_callhome_policy && var.manage_fabric_policies }
+  type                   = each.value.type
+  name                   = "${each.value.name}${each.value.defaults.name_suffix}"
+  description            = try(each.value.description, "")
+  admin_state            = try(each.value.admin_state, each.value.defaults.admin_state)
+  port                   = try(each.value.port, null)
+  secure_smtp            = try(each.value.secure_smtp, false)
+  smtp_server            = each.value.smtp_server
+  smtp_username          = try(each.value.smtp_username, "")
+  smtp_password          = try(each.value.smtp_password, "")
+  mgmt_epg_type          = try(each.value.mgmt_epg, null)
+  mgmt_epg_name          = try(each.value.mgmt_epg, null) == null ? null : each.value.mgmt_epg == "oob" ? try(local.node_policies.oob_endpoint_group, local.defaults.apic.node_policies.oob_endpoint_group) : try(local.node_policies.inb_endpoint_group, local.defaults.apic.node_policies.inb_endpoint_group)
+  from_email             = try(each.value.from_email, "")
+  reply_to_email         = try(each.value.reply_to_email, "")
+  customer_contact_email = try(each.value.customer_contact_email, "")
+  phone_contact          = try(each.value.phone_contact, "")
+  contact_information    = try(each.value.contact_information, "")
+  street_address         = try(each.value.street_address, "")
+  contract_id            = try(each.value.contract_id, "")
+  customer_id            = try(each.value.customer_id, "")
+  site_id                = try(each.value.site_id, "")
+  destinations = [for dest in try(each.value.destinations, []) : {
+    name          = dest.name
+    admin_state   = try(dest.admin_state, each.value.defaults.destinations.admin_state)
+    level         = each.value.type == "smart" ? null : try(dest.level, each.value.defaults.destinations.level)
+    email         = try(dest.email, "")
+    format        = try(dest.format, each.value.defaults.destinations.format)
+    maximum_size  = each.value.type == "smart" ? null : try(dest.maximum_size, each.value.defaults.destinations.maximum_size)
+    rfc_compliant = try(dest.rfc_compliant, each.value.defaults.destinations.rfc_compliant)
+  }]
+}
+
 module "aci_syslog_policy" {
   source = "./modules/terraform-aci-syslog-policy"
 
